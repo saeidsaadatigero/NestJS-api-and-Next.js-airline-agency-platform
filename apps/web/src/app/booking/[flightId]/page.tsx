@@ -185,7 +185,7 @@ export default async function BookingPage({
     }
 
     redirect(
-      `/booking/${flightId}?reference=${encodeURIComponent(reference)}`,
+      `/booking/confirmation/${encodeURIComponent(reference)}`,
     );
   }
 
