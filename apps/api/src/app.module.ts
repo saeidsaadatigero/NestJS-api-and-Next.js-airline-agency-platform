@@ -11,6 +11,7 @@ import { BookingsModule } from './bookings/bookings.module';
 import { AgenciesModule } from './agencies/agencies.module';
 import { ResponseInterceptor } from './common/response.interceptor';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
+import { PaymentsModule } from './payments/payments.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { AllExceptionsFilter } from './common/all-exceptions.filter';
     FlightsModule,
     BookingsModule,
     AgenciesModule,
+    PaymentsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

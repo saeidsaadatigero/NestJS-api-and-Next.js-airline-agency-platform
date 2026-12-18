@@ -4,6 +4,7 @@
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { initiateZarinpalPayment } from './actions';
 
 const API_URL = process.env.API_INTERNAL_URL ?? 'http://localhost:4000/api/v1';
 
@@ -343,13 +344,33 @@ export default async function BookingConfirmationPage({
               </strong>
             </div>
 
-            {booking.status === 'PENDING_PAYMENT' && (
-              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-7 text-amber-900">
-                این رزرو هنوز پرداخت نشده است. مهلت نگهداری صندلی تا{' '}
-                {formatTime(booking.expiresAt)} است. برای قطعی شدن رزرو باید
-                فرایند پرداخت انجام شود.
-              </div>
-            )}
+                {booking.status === 'PENDING_PAYMENT' && (
+                <>
+                    <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-7 text-amber-900">
+                    این رزرو هنوز پرداخت نشده است. مهلت نگهداری صندلی تا{' '}
+                    {formatTime(booking.expiresAt)} است. برای قطعی شدن رزرو باید
+                    فرایند پرداخت انجام شود.
+                    </div>
+
+                    <form
+                    action={initiateZarinpalPayment}
+                    className="mt-5"
+                    >
+                    <input
+                        type="hidden"
+                        name="bookingId"
+                        value={booking.id}
+                    />
+
+                    <button
+                        type="submit"
+                        className="w-full rounded-full bg-berry px-6 py-3 font-bold text-white transition hover:bg-berry-dark"
+                    >
+                        پرداخت آنلاین با زرین‌پال
+                    </button>
+                    </form>
+                </>
+                )}
           </div>
 
           <div className="flex flex-wrap gap-3">
