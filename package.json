@@ -1,0 +1,16 @@
+{
+  "name": "airline-agency-platform",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run start:dev --workspace apps/api",
+    "dev:web": "npm run dev --workspace apps/web",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run prisma:migrate --workspace apps/api -- --name init",
+    "db:seed": "npm run prisma:seed --workspace apps/api",
+    "db:studio": "npm run prisma:studio --workspace apps/api"
+  }
+}

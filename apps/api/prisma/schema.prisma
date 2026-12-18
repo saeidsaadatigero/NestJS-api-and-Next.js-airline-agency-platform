@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  AGENCY_ADMIN
+  CUSTOMER
+}
+
+enum CabinClass {
+  ECONOMY
+  BUSINESS
+}
+
+enum FlightStatus {
+  SCHEDULED
+  CANCELLED
+  DEPARTED
+}
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+enum PassengerType {
+  ADULT
+  CHILD
+  INFANT
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum PaymentStatus {
+  INITIATED
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  phone        String?
+  passwordHash String
+  firstName    String
+  lastName     String
+  role         Role      @default(CUSTOMER)
+  agencyId     String?
+  agency       Agency?   @relation(fields: [agencyId], references: [id])
+  bookings     Booking[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Agency {
+  id                String   @id @default(uuid())
+  name              String
+  slug              String   @unique
+  licenseNo         String?
+  commissionPercent Int      @default(5)
+  isActive          Boolean  @default(true)
+  users             User[]
+  flights           Flight[]
+  createdAt         DateTime @default(now())
+}
+
+model Airport {
+  id         String   @id @default(uuid())
+  iata       String   @unique
+  nameFa     String
+  cityFa     String
+  country    String   @default("IR")
+  departures Flight[] @relation("FlightOrigin")
+  arrivals   Flight[] @relation("FlightDestination")
+}
+
+model Airline {
+  id      String   @id @default(uuid())
+  code    String   @unique
+  nameFa  String
+  flights Flight[]
+}
+
+model Flight {
+  id             String       @id @default(uuid())
+  agencyId       String
+  agency         Agency       @relation(fields: [agencyId], references: [id])
+  airlineId      String
+  airline        Airline      @relation(fields: [airlineId], references: [id])
+  flightNumber   String
+  originId       String
+  origin         Airport      @relation("FlightOrigin", fields: [originId], references: [id])
+  destinationId  String
+  destination    Airport      @relation("FlightDestination", fields: [destinationId], references: [id])
+  departureAt    DateTime
+  arrivalAt      DateTime
+  cabin          CabinClass   @default(ECONOMY)
+  priceToman     Int
+  totalSeats     Int
+  availableSeats Int
+  status         FlightStatus @default(SCHEDULED)
+  bookings       Booking[]
+  createdAt      DateTime     @default(now())
+
+  @@index([originId, destinationId, departureAt])
+  @@index([agencyId])
+}
+
+model Booking {
+  id         String        @id @default(uuid())
+  reference  String        @unique
+  userId     String
+  user       User          @relation(fields: [userId], references: [id])
+  flightId   String
+  flight     Flight        @relation(fields: [flightId], references: [id])
+  status     BookingStatus @default(PENDING_PAYMENT)
+  totalToman Int
+  expiresAt  DateTime
+  passengers Passenger[]
+  payments   Payment[]
+  createdAt  DateTime      @default(now())
+
+  @@index([userId])
+}
+
+model Passenger {
+  id          String        @id @default(uuid())
+  bookingId   String
+  booking     Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  type        PassengerType
+  gender      Gender
+  firstNameEn String
+  lastNameEn  String
+  nationalId  String?
+  passportNo  String?
+  birthDate   DateTime
+}
+
+model Payment {
+  id          String        @id @default(uuid())
+  bookingId   String
+  booking     Booking       @relation(fields: [bookingId], references: [id])
+  gateway     String
+  authority   String?
+  refId       String?
+  status      PaymentStatus @default(INITIATED)
+  amountToman Int
+  createdAt   DateTime      @default(now())
+}

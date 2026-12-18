@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-pine-950: #0b2421;
+  --color-pine-900: #10332f;
+  --color-pine-800: #17423d;
+  --color-snow: #f6f8fa;
+  --color-frost: #cfe3ec;
+  --color-berry: #b3263e;
+  --color-berry-dark: #8f1c31;
+  --color-gold: #d9a441;
+  --color-ink: #14201f;
+  --font-sans: var(--font-vazir);
+  --font-display: var(--font-lalezar);
+}
+
+body {
+  background: var(--color-snow);
+  color: var(--color-ink);
+  font-family: var(--font-vazir), system-ui, sans-serif;
+}
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+@keyframes snow-fall {
+  from {
+    transform: translate3d(0, -10vh, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 20px), 110vh, 0);
+  }
+}
+
+.snowflake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: #ffffff;
+  opacity: 0.75;
+  animation: snow-fall linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    animation: none;
+    top: var(--y, 20%);
+  }
+}
