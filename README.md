@@ -1,4 +1,5 @@
 # Airline Agency Platform
+<img width="1337" height="812" alt="image" src="https://github.com/user-attachments/assets/04e29652-3149-4d1f-ae08-06628fc8151a" />
 
 Monorepo: NestJS API (apps/api) + Next.js storefront (apps/web).
 
